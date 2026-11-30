@@ -4,6 +4,7 @@ export type BillSplitInput = {
     name: string;
     items: Array<{ name: string; amount: number }>;
   }>;
+  discount: { type: 'percentage' | 'fixed'; value: number };
   tax: { type: 'percentage' | 'fixed'; value: number };
   charges: Array<{
     name: string;
@@ -16,11 +17,13 @@ export type BillSplitResult = {
   people: Array<{
     name: string;
     subtotalCents: number;
+    discountCents: number;
     taxCents: number;
     chargesCents: number;
     totalCents: number;
   }>;
   subtotalCents: number;
+  discountCents: number;
   taxCents: number;
   chargesCents: number;
   calculatedTotalCents: number;
@@ -97,6 +100,7 @@ export function calculateBillSplit(input: BillSplitInput): BillSplitResult {
     return {
       name: person.name.trim() || `Person ${personIndex + 1}`,
       subtotalCents: sumCents(itemCents, `Person ${personIndex + 1} subtotal`, issues),
+      discountCents: 0,
       taxCents: 0,
       chargesCents: 0,
       totalCents: 0,
@@ -105,12 +109,39 @@ export function calculateBillSplit(input: BillSplitInput): BillSplitResult {
   const subtotalCents = sumCents(people.map((person) => person.subtotalCents), 'Item subtotal', issues);
   const weights = people.map((person) => person.subtotalCents);
 
+  let discountCents = 0;
+  if (input.discount.type === 'percentage') {
+    if (!Number.isFinite(input.discount.value) || input.discount.value < 0 || input.discount.value > 100) {
+      issues.push('Discount percentage must be between 0 and 100.');
+    } else {
+      discountCents = Math.round((subtotalCents * input.discount.value) / 100);
+      if (!Number.isSafeInteger(discountCents)) {
+        issues.push('Discount is too large to calculate.');
+        discountCents = 0;
+      }
+    }
+  } else {
+    const requestedDiscountCents = toCents(input.discount.value, 'Discount amount', issues);
+    if (requestedDiscountCents > subtotalCents) {
+      issues.push('Discount amount cannot exceed the item subtotal.');
+    } else {
+      discountCents = requestedDiscountCents;
+    }
+  }
+
+  const discountShares = allocateCents(discountCents, weights, 'proportional', 'Discount', issues);
+  people.forEach((person, index) => {
+    person.discountCents = discountShares[index] ?? 0;
+  });
+  const discountedWeights = people.map((person) => person.subtotalCents - person.discountCents);
+  const discountedSubtotalCents = sumCents(discountedWeights, 'Discounted item subtotal', issues);
+
   let taxCents = 0;
   if (input.tax.type === 'percentage') {
     if (!Number.isFinite(input.tax.value) || input.tax.value < 0) {
       issues.push('Tax percentage must be a non-negative number.');
     } else {
-      taxCents = Math.round((subtotalCents * input.tax.value) / 100);
+      taxCents = Math.round((discountedSubtotalCents * input.tax.value) / 100);
       if (!Number.isSafeInteger(taxCents)) {
         issues.push('Tax is too large to calculate.');
         taxCents = 0;
@@ -120,7 +151,7 @@ export function calculateBillSplit(input: BillSplitInput): BillSplitResult {
     taxCents = toCents(input.tax.value, 'Tax amount', issues);
   }
 
-  const taxShares = allocateCents(taxCents, weights, 'proportional', 'Tax', issues);
+  const taxShares = allocateCents(taxCents, discountedWeights, 'proportional', 'Tax', issues);
   people.forEach((person, index) => {
     person.taxCents = taxShares[index] ?? 0;
   });
@@ -143,18 +174,23 @@ export function calculateBillSplit(input: BillSplitInput): BillSplitResult {
 
   people.forEach((person) => {
     person.totalCents = sumCents(
-      [person.subtotalCents, person.taxCents, person.chargesCents],
+    [person.subtotalCents, -person.discountCents, person.taxCents, person.chargesCents],
       `${person.name} total`,
       issues,
     );
   });
 
-  const calculatedTotalCents = sumCents([subtotalCents, taxCents, chargesCents], 'Calculated bill total', issues);
+  const calculatedTotalCents = sumCents(
+    [subtotalCents, -discountCents, taxCents, chargesCents],
+    'Calculated bill total',
+    issues,
+  );
   const receiptTotalCents = toCents(input.receiptTotal, 'Receipt total', issues);
 
   return {
     people,
     subtotalCents,
+    discountCents,
     taxCents,
     chargesCents,
     calculatedTotalCents,

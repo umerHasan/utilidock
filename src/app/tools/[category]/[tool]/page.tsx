@@ -22,7 +22,8 @@ const instructions: Record<Utility['component'], string[]> = {
   ],
   'bill-splitter': [
     'Enter the final receipt total, then add people and each person’s items.',
-    'Enter tax as a percentage or fixed amount; tax is split by item subtotals.',
+    'Add a percentage or fixed discount, which is shared by item subtotal before tax.',
+    'Enter tax as a percentage or fixed amount; tax is split by discounted item subtotals.',
     'Add any extra charges, choose how each charge is split, and check the totals.',
   ],
   'attendance-tracker': [
@@ -54,7 +55,8 @@ const faqs: Record<Utility['component'], Array<{ question: string; answer: strin
     { question: 'Are files uploaded?', answer: 'No. Merging takes place locally in your browser.' },
   ],
   'bill-splitter': [
-    { question: 'How is tax split?', answer: 'Tax is allocated in proportion to each person’s item subtotal. You can enter a tax percentage or the total tax amount.' },
+    { question: 'How is a discount applied?', answer: 'Enter a percentage or fixed amount. The discount is shared in proportion to each person’s item subtotal and reduces the subtotal before tax.' },
+    { question: 'How is tax split?', answer: 'Tax is allocated in proportion to each person’s discounted item subtotal. You can enter a tax percentage or the total tax amount.' },
     { question: 'Can delivery or other charges be split equally?', answer: 'Yes. For each extra charge, choose an equal split or a split proportional to item subtotals.' },
     { question: 'Does the receipt total change anyone’s share?', answer: 'No. The receipt total is used to show whether your entered items, tax, and charges reconcile. The difference is not silently assigned.' },
     { question: 'Are my bill details saved or uploaded?', answer: 'No. All bill calculations stay in this page and are not saved or uploaded.' },

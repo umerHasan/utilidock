@@ -52,6 +52,40 @@ describe('bill splitter interface', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Charge Delivery cannot be allocated until item subtotals are entered.');
   });
 
+  it('applies a percentage discount before tax and updates each person’s share', async () => {
+    const user = userEvent.setup();
+    render(<BillSplit />);
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Final receipt total' }), '39.6');
+    await user.type(screen.getByRole('spinbutton', { name: 'Person 1 item 1 amount' }), '10');
+    await user.click(screen.getByRole('button', { name: 'Add person' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Person 2 item 1 amount' }), '30');
+    await user.type(screen.getByRole('spinbutton', { name: 'Discount percentage' }), '10');
+    await user.type(screen.getByRole('spinbutton', { name: 'Tax percentage' }), '10');
+
+    expect(screen.getByText('-4.00')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Person 1 split total' })).getByText('9.90')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Person 2 split total' })).getByText('29.70')).toBeInTheDocument();
+    expect(screen.getByText('Matches receipt')).toBeInTheDocument();
+  });
+
+  it('lets users enter a fixed discount', async () => {
+    const user = userEvent.setup();
+    render(<BillSplit />);
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Final receipt total' }), '35');
+    await user.type(screen.getByRole('spinbutton', { name: 'Person 1 item 1 amount' }), '10');
+    await user.click(screen.getByRole('button', { name: 'Add person' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Person 2 item 1 amount' }), '30');
+    await user.click(screen.getByRole('radio', { name: 'Fixed amount' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Discount amount' }), '5');
+
+    expect(screen.getByText('-5.00')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Person 1 split total' })).getByText('8.75')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Person 2 split total' })).getByText('26.25')).toBeInTheDocument();
+    expect(screen.getByText('Matches receipt')).toBeInTheDocument();
+  });
+
   it('removes extra items and people', async () => {
     const user = userEvent.setup();
     render(<BillSplit />);

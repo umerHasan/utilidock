@@ -17,6 +17,8 @@ export function BillSplit() {
   const [people, setPeople] = useState<PersonDraft[]>([
     { id: 'person-1', name: 'Person 1', items: [{ id: 'item-1', name: '', amount: '' }] },
   ]);
+  const [discountType, setDiscountType] = useState<'percentage' | 'fixed'>('percentage');
+  const [discountValue, setDiscountValue] = useState('');
   const [taxType, setTaxType] = useState<'percentage' | 'fixed'>('percentage');
   const [taxValue, setTaxValue] = useState('');
   const [charges, setCharges] = useState<ChargeDraft[]>([]);
@@ -28,13 +30,14 @@ export function BillSplit() {
       name: person.name,
       items: person.items.map((item) => ({ name: item.name, amount: toNumber(item.amount) })),
     })),
+    discount: { type: discountType, value: toNumber(discountValue) },
     tax: { type: taxType, value: toNumber(taxValue) },
     charges: charges.map((charge) => ({
       name: charge.name,
       amount: toNumber(charge.amount),
       split: charge.split,
     })),
-  }), [receiptTotal, people, taxType, taxValue, charges]);
+  }), [receiptTotal, people, discountType, discountValue, taxType, taxValue, charges]);
 
   const addPerson = () => {
     const id = sequence.current++;
@@ -193,9 +196,49 @@ export function BillSplit() {
         <section className="bill-section bill-tax-section">
           <div className="bill-section-heading">
             <div>
-              <span className="eyebrow">03 · TAX</span>
+              <span className="eyebrow">03 · DISCOUNT</span>
+              <h2>Apply a discount</h2>
+              <p>Discounts are shared by item subtotal and reduce the amount taxed.</p>
+            </div>
+          </div>
+          <div className="bill-tax-controls">
+            <fieldset className="bill-tax-modes">
+              <legend>Discount entry</legend>
+              <label>
+                <input type="radio" name="bill-discount-type" checked={discountType === 'percentage'} onChange={() => setDiscountType('percentage')} />
+                Percentage
+              </label>
+              <label>
+                <input type="radio" name="bill-discount-type" checked={discountType === 'fixed'} onChange={() => setDiscountType('fixed')} />
+                Fixed amount
+              </label>
+            </fieldset>
+            <label className="bill-field bill-tax-value">
+              <span>{discountType === 'percentage' ? 'Discount percentage' : 'Discount amount'}</span>
+              <span className="bill-input-suffix">
+                <input
+                  type="number"
+                  min="0"
+                  max={discountType === 'percentage' ? '100' : undefined}
+                  step="0.01"
+                  inputMode="decimal"
+                  value={discountValue}
+                  onChange={(event) => setDiscountValue(event.target.value)}
+                  aria-label={discountType === 'percentage' ? 'Discount percentage' : 'Discount amount'}
+                  placeholder="0"
+                />
+                <span>{discountType === 'percentage' ? '%' : 'amount'}</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section className="bill-section bill-tax-section">
+          <div className="bill-section-heading">
+            <div>
+              <span className="eyebrow">04 · TAX</span>
               <h2>Add tax</h2>
-              <p>Tax is always split in proportion to each person&apos;s item subtotal.</p>
+              <p>Tax is split in proportion to each person&apos;s discounted item subtotal.</p>
             </div>
           </div>
           <div className="bill-tax-controls">
@@ -232,7 +275,7 @@ export function BillSplit() {
         <section className="bill-section bill-charges-section">
           <div className="bill-section-heading">
             <div>
-              <span className="eyebrow">04 · EXTRA CHARGES</span>
+              <span className="eyebrow">05 · EXTRA CHARGES</span>
               <h2>Anything else?</h2>
               <p>Add delivery, service, or other charges and choose how each one is split.</p>
             </div>
@@ -300,9 +343,10 @@ export function BillSplit() {
       <aside className="bill-summary" aria-live="polite">
         <span className="eyebrow">YOUR SPLIT</span>
         <h2>Amount per person</h2>
-        <p className="bill-summary-note">Tax follows item subtotals. Extra charges use the split method selected for each one.</p>
+        <p className="bill-summary-note">Discounts reduce item subtotals before tax. Extra charges use the split method selected for each one.</p>
         <div className="bill-summary-totals">
           <div><span>Items</span><strong>{formatCents(result.subtotalCents)}</strong></div>
+          <div><span>Discount</span><strong>{result.discountCents === 0 ? formatCents(0) : `-${formatCents(result.discountCents)}`}</strong></div>
           <div><span>Tax</span><strong>{formatCents(result.taxCents)}</strong></div>
           <div><span>Extra charges</span><strong>{formatCents(result.chargesCents)}</strong></div>
           <div className="bill-calculated-total"><span>Calculated total</span><strong>{formatCents(result.calculatedTotalCents)}</strong></div>
@@ -316,7 +360,7 @@ export function BillSplit() {
           {result.people.map((person, index) => (
             <div className="bill-person-total" key={`${person.name}-${index}`} role="group" aria-label={`${person.name} split total`}>
               <div><strong>{person.name}</strong><b>{formatCents(person.totalCents)}</b></div>
-              <small>Items {formatCents(person.subtotalCents)} · Tax {formatCents(person.taxCents)} · Charges {formatCents(person.chargesCents)}</small>
+              <small>Items {formatCents(person.subtotalCents)} · Discount {person.discountCents === 0 ? formatCents(0) : `-${formatCents(person.discountCents)}`} · Tax {formatCents(person.taxCents)} · Charges {formatCents(person.chargesCents)}</small>
             </div>
           ))}
         </div>
