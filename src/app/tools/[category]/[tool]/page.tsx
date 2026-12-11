@@ -6,6 +6,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { ImageToPdf } from '@/components/ImageToPdf';
 import { InvestmentTracker } from '@/components/InvestmentTracker';
 import { MergePdf } from '@/components/MergePdf';
+import { NutritionLearningModule } from '@/components/NutritionLearningModule';
 import { WorldMap } from '@/components/WorldMap';
 import { getCategory, getUtility, utilities, type Utility } from '@/lib/registry';
 
@@ -40,6 +41,11 @@ const instructions: Record<Utility['component'], string[]> = {
     'Create an investment and record the amount you contributed for each year.',
     'Update its current value to see that investment’s profit or loss.',
     'Review your portfolio totals and import or export your records as JSON.',
+  ],
+  'nutrition-learning': [
+    'Search nutrients, foods, or named deficiency and excess conditions, then filter the nutrient list.',
+    'Review US adult reference intakes, nutrient functions, deficiency and excess notes, and cited food-source values.',
+    'Compare up to two foods or use the study cards to review key concepts.',
   ],
 };
 
@@ -79,6 +85,12 @@ const faqs: Record<Utility['component'], Array<{ question: string; answer: strin
     { question: 'Can I add contributions from past years?', answer: 'Yes. Add one contribution amount per year for each investment, including any year from 1900 through the current year.' },
     { question: 'Where is my investment data saved?', answer: 'Your investment records are stored in this browser only. Use JSON export to keep a backup or import a previously exported file.' },
   ],
+  'nutrition-learning': [
+    { question: 'Are the daily values personal recommendations?', answer: 'No. They are US adult population reference values; requirements differ by age, sex, pregnancy/lactation, health, and other factors.' },
+    { question: 'Why do some food values say “Not reported”?', answer: 'The chosen USDA dataset does not report comparable amounts for every nutrient. We show sourced alternative values where available and do not estimate missing amounts.' },
+    { question: 'Can condition search diagnose a deficiency?', answer: 'No. It lists selected, source-backed nutrient consequences for learning. Symptoms may have many causes and require assessment by a qualified professional.' },
+    { question: 'Why do per-serving values differ from per-100-g values?', answer: 'Foods vary in water content and portion size. A practical serving helps interpret the amount someone might eat; per 100 g supports comparison of nutrient concentration.' },
+  ],
 };
 
 export function generateStaticParams() {
@@ -111,6 +123,7 @@ export default async function UtilityPage({ params }: { params: Promise<{ catego
     'attendance-tracker': <AttendanceTracker />,
     'world-map': <WorldMap />,
     'investment-tracker': <InvestmentTracker />,
+    'nutrition-learning': <NutritionLearningModule />,
   }[tool.component];
 
   return (

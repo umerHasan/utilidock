@@ -1,10 +1,10 @@
-import { Calculator, Clock3, FileImage, Files, FileText, Globe2, TrendingUp, Users, type LucideIcon } from 'lucide-react';
+import { Apple, Calculator, Clock3, FileImage, Files, FileText, Globe2, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 
 export type Category = { id: string; name: string; description: string; icon: LucideIcon; slug: string };
 export type Utility = {
   id: string; name: string; slug: string; category: string; description: string;
   icon: LucideIcon; keywords: string[]; status: 'active' | 'draft'; featured: boolean;
-  seoTitle: string; seoDescription: string; component: 'image-to-pdf' | 'merge-pdf' | 'bill-splitter' | 'attendance-tracker' | 'world-map' | 'investment-tracker';
+  seoTitle: string; seoDescription: string; component: 'image-to-pdf' | 'merge-pdf' | 'bill-splitter' | 'attendance-tracker' | 'world-map' | 'investment-tracker' | 'nutrition-learning';
 };
 
 export const categories: Category[] = [
@@ -12,6 +12,7 @@ export const categories: Category[] = [
   { id: 'money', name: 'Money tools', description: 'Track investments and split shared expenses.', icon: Calculator, slug: 'money' },
   { id: 'time', name: 'Time tools', description: 'Track attendance and compare your worked hours with your schedule.', icon: Clock3, slug: 'time' },
   { id: 'geography', name: 'Geography tools', description: 'Explore and annotate the world together.', icon: Globe2, slug: 'geography' },
+  { id: 'nutrition', name: 'Food & nutrition', description: 'Study nutrients, daily reference intakes, and food sources.', icon: Apple, slug: 'nutrition' },
 ];
 
 export const utilities: Utility[] = [
@@ -21,6 +22,7 @@ export const utilities: Utility[] = [
   { id: 'money-investment-tracker', name: 'Investment Tracker', slug: 'investment-tracker', category: 'money', description: 'Track yearly investment contributions, current values, and total profit or loss.', icon: TrendingUp, keywords: ['investment', 'invested', 'portfolio', 'profit', 'loss', 'returns', 'assets', 'yearly'], status: 'active', featured: true, seoTitle: 'Investment tracker', seoDescription: 'Track yearly investment contributions, current values, and portfolio profit or loss in PKR.', component: 'investment-tracker' },
   { id: 'time-attendance-tracker', name: 'Attendance Hours Tracker', slug: 'attendance-tracker', category: 'time', description: 'Compare monthly attendance with scheduled hours and see overtime or shortfall.', icon: Clock3, keywords: ['attendance', 'work', 'hours', 'shift', 'overtime', 'shortfall', 'timesheet'], status: 'active', featured: true, seoTitle: 'Attendance hours tracker', seoDescription: 'Track monthly attendance against your scheduled shifts or hours and check overtime or shortfall as you go.', component: 'attendance-tracker' },
   { id: 'geography-world-map', name: 'World Map', slug: 'world-map', category: 'geography', description: 'Color countries, draw, and bring your ideas to the map.', icon: Globe2, keywords: ['geography', 'countries', 'atlas', 'history', 'politics', 'classroom'], status: 'active', featured: true, seoTitle: 'Interactive world map', seoDescription: 'Color and annotate an interactive world map for learning, teaching, and discussion.', component: 'world-map' },
+  { id: 'nutrition-food-guide', name: 'Nutrition & Food Guide', slug: 'food-guide', category: 'nutrition', description: 'Explore essential nutrients, adult reference intakes, food sources, and deficiency or excess effects.', icon: Apple, keywords: ['nutrition', 'food', 'nutrient', 'vitamins', 'minerals', 'macronutrients', 'micronutrients', 'deficiency', 'toxicity', 'daily requirements', 'food sources', 'study'], status: 'active', featured: true, seoTitle: 'Nutrition and food learning guide', seoDescription: 'Study essential nutrients, US adult reference intakes, food sources, deficiency and excess effects, and evidence-linked conditions.', component: 'nutrition-learning' },
 ];
 
 export const getPublishedUtilities = () => utilities.filter((tool) => tool.status === 'active');
